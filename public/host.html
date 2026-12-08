@@ -48,6 +48,7 @@
       <h2>Controls</h2>
       <div class="count"><span class="tag cyan"><span id="count">0</span> on the wheel</span></div>
       <button class="btn" id="spin">SPIN!</button>
+      <button class="btn" id="toggleEntries">Stop Entries</button>
       <button class="btn sec" id="reset">Clear all</button>
       <label class="opt"><input type="checkbox" id="rm" checked> Remove winner after spin</label>
       <a href="/qr" class="btn sec" style="display:inline-block;margin-top:10px;text-decoration:none">QR Codes</a>
@@ -179,6 +180,23 @@ document.getElementById('close').onclick = async () => {
   if (pendingNames) { names = pendingNames; pendingNames = null; renderList(); draw(); }
 };
 document.getElementById('reset').onclick = () => confirm('Remove everyone?') && hostAction('/api/reset', {});
+
+// Entry toggle
+let entriesOpen = true;
+const toggleBtn = document.getElementById('toggleEntries');
+function updateToggleBtn(open) {
+  entriesOpen = open;
+  toggleBtn.textContent = open ? 'Stop Entries' : 'Open Entries';
+  toggleBtn.className = open ? 'btn' : 'btn sec';
+}
+fetch('/api/status').then(r => r.json()).then(d => updateToggleBtn(d.entriesOpen));
+es.addEventListener('entries', (e) => updateToggleBtn(JSON.parse(e.data).open));
+toggleBtn.onclick = () => fetch('/api/entries', {
+  method: 'POST',
+  headers: {'Content-Type': 'application/json'},
+  body: JSON.stringify({ open: !entriesOpen })
+});
+
 draw();
 document.fonts && document.fonts.ready.then(draw); // redraw once Bungee loads
 // keep the free Render instance awake while this screen is open
