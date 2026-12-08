@@ -7,23 +7,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Righteous&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/theme.css">
-<script src="/qrcode.js"></script>
 <style>
   body{padding:10px 20px 40px}
   .wrap{display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start;max-width:1250px;margin:18px auto 0}
-  .stage{position:relative;width:min(92vw,600px)}
+  .stage{position:relative;width:min(92vw,700px)}
   .stage::before{content:"";position:absolute;inset:-14px;border-radius:50%;
     background:conic-gradient(var(--pink),var(--cyan),var(--yellow),var(--pink));filter:blur(18px);opacity:.55;z-index:-1}
   canvas{width:100%;height:auto;display:block}
   .pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;z-index:3;
     border-left:20px solid transparent;border-right:20px solid transparent;border-top:44px solid var(--yellow);
     filter:drop-shadow(0 0 6px var(--yellow)) drop-shadow(3px 3px 0 var(--pink))}
-  .side{width:min(92vw,340px);text-align:center}
+  .side{width:min(92vw,280px);text-align:center}
   .side h2{font-family:'Bungee',sans-serif;margin:0 0 12px;color:var(--yellow);text-shadow:2px 2px 0 var(--pink)}
-  #qr{background:#fff;padding:12px;display:inline-block;border:4px solid var(--cyan);box-shadow:6px 6px 0 var(--pink)}
-  #qr img{display:block;width:230px;height:230px}
-  #link{width:100%;margin-top:14px;padding:6px;text-align:center;background:transparent;color:var(--cyan);border:1px dashed var(--cyan);font-family:inherit}
-  small{display:block;opacity:.6;font-size:11px;margin-top:4px}
   .count{margin:16px 0 10px}
   .opt{display:block;margin:10px 0;font-size:14px}
   #list{list-style:none;padding:0;margin:10px 0 0;max-height:200px;overflow:auto;text-align:left}
@@ -50,14 +45,12 @@
       <canvas id="c" width="900" height="900"></canvas>
     </div>
     <div class="side panel">
-      <h2>Scan to join!</h2>
-      <div id="qr"></div>
-      <input id="link" aria-label="Join address">
-      <small>Edit this address if phones cannot reach it</small>
+      <h2>Controls</h2>
       <div class="count"><span class="tag cyan"><span id="count">0</span> on the wheel</span></div>
       <button class="btn" id="spin">SPIN!</button>
       <button class="btn sec" id="reset">Clear all</button>
       <label class="opt"><input type="checkbox" id="rm" checked> Remove winner after spin</label>
+      <a href="/qr" class="btn sec" style="display:inline-block;margin-top:10px;text-decoration:none">QR Codes</a>
       <ul id="list"></ul>
     </div>
   </div>
@@ -74,23 +67,6 @@ for (let i = 0; i < 40; i++) {
   s.style.animationDuration = (8 + Math.random()*12) + 's';
   s.style.animationDelay = (-Math.random()*20) + 's';
   snow.append(s);
-}
-
-const linkEl = document.getElementById('link');
-function drawQr() {
-  try {
-    const qr = qrcode(0, 'M'); qr.addData(linkEl.value); qr.make();
-    document.getElementById('qr').innerHTML = qr.createImgTag(8, 0);
-  } catch (e) { document.getElementById('qr').textContent = 'QR error: ' + e.message; }
-}
-linkEl.value = location.origin + '/join';
-linkEl.addEventListener('input', drawQr);
-drawQr();
-if (/^(localhost|127\.)/.test(location.hostname)) {
-  fetch('/api/info').then(r => r.json()).then(({ips}) => {
-    const ip = ips.find(i => i.startsWith('192.168.')) || ips[0];
-    if (ip) { linkEl.value = 'http://' + ip + ':' + (location.port || 80) + '/join'; drawQr(); }
-  });
 }
 
 // poster palette: [fill, text]

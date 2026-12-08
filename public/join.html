@@ -18,6 +18,8 @@
   #msg{margin-top:14px;min-height:22px;color:var(--yellow)}
   .done h2{font-family:'Bungee',sans-serif;color:var(--cyan);font-size:30px;margin:6px 0;text-shadow:2px 2px 0 var(--pink)}
   .done b{color:var(--yellow)}
+  .closed-msg { font-family: 'Bungee', sans-serif; color: var(--pink); font-size: 24px; margin: 20px 0; text-shadow: 2px 2px 0 var(--cyan); }
+  .closed-msg a { color: var(--cyan); }
 </style>
 </head>
 <body>
@@ -26,6 +28,10 @@
 <div class="content">
   <div class="brand">THE MARK ANTHONY GROUP OF COMPANIES<i>2026 Holiday Party</i></div>
   <h1 class="title"><span class="l1">Holiday Rewind</span><span class="l2">Back to the 90s</span></h1>
+  <div id="closedPanel" class="panel" style="display:none">
+    <p class="closed-msg">Entries are closed!</p>
+    <p>You can still <a href="/watch">watch the wheel</a></p>
+  </div>
   <form class="panel" id="f">
     <p>Enter your name to get on the prize wheel!</p>
     <input id="name" maxlength="30" placeholder="Your name" autocomplete="name" required>
@@ -44,6 +50,29 @@ for (let i = 0; i < 25; i++) {
   snow.append(s);
 }
 const f = document.getElementById('f'), msg = document.getElementById('msg');
+const closedPanel = document.getElementById('closedPanel');
+
+// Check if entries are open
+fetch('/api/status').then(r => r.json()).then(d => {
+  if (!d.entriesOpen) {
+    f.style.display = 'none';
+    closedPanel.style.display = 'block';
+  }
+});
+
+// Listen for entry status changes
+const es = new EventSource('/events');
+es.addEventListener('entries', (e) => {
+  const data = JSON.parse(e.data);
+  if (data.open) {
+    f.style.display = 'block';
+    closedPanel.style.display = 'none';
+  } else {
+    f.style.display = 'none';
+    closedPanel.style.display = 'block';
+  }
+});
+
 f.addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = f.querySelector('button'); btn.disabled = true;

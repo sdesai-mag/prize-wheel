@@ -12,6 +12,7 @@ const REDIS_KEY = 'prize_wheel_names';
 
 let names = []; // [{id, name}]
 let nextId = 1;
+let entriesOpen = true;
 const clients = new Set();
 const hits = new Map(); // ip -> [timestamps]
 
@@ -19,6 +20,7 @@ const pages = {
   '/': 'host.html',
   '/join': 'join.html',
   '/watch': 'watch.html',
+  '/qr': 'qr.html',
   '/qrcode.js': 'qrcode.js',
   '/theme.css': 'theme.css',
 };
@@ -124,6 +126,17 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, { ips });
   }
 
+  if (req.method === 'GET' && url.pathname === '/api/status') {
+    return send(res, 200, { entriesOpen });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/entries') {
+    const body = await readJson(req);
+    entriesOpen = !!body.open;
+    broadcastEvent('entries', { open: entriesOpen });
+    return send(res, 200, { ok: true, entriesOpen });
+  }
+
   if (req.method === 'GET' && url.pathname === '/events') {
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
@@ -138,6 +151,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'POST' && url.pathname === '/api/join') {
+    if (!entriesOpen) return send(res, 403, { error: 'Entries are closed.' });
     if (limited(ip)) return send(res, 429, { error: 'Too many attempts. Wait a minute.' });
     const { name } = await readJson(req);
     const clean = String(name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 30);

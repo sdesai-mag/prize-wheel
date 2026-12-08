@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday Rewind: QR Codes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Righteous&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
+<script src="/qrcode.js"></script>
+<style>
+  body { padding: 20px 20px 60px; }
+  .wrap { display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; align-items: flex-start; max-width: 900px; margin: 20px auto 0; }
+  .qr-box { text-align: center; }
+  .qr-box h2 { font-family: 'Bungee', sans-serif; margin: 0 0 12px; font-size: 1.5rem; }
+  .qr-box.join h2 { color: var(--pink); text-shadow: 2px 2px 0 var(--cyan); }
+  .qr-box.watch h2 { color: var(--cyan); text-shadow: 2px 2px 0 var(--pink); }
+  .qr-container { background: #fff; padding: 16px; display: inline-block; border: 4px solid var(--cyan); box-shadow: 6px 6px 0 var(--pink); }
+  .qr-container img { display: block; width: 280px; height: 280px; }
+  .qr-box input { width: 100%; margin-top: 14px; padding: 8px; text-align: center; background: transparent; color: var(--cyan); border: 1px dashed var(--cyan); font-family: inherit; font-size: 14px; }
+  small { display: block; opacity: 0.6; font-size: 11px; margin-top: 4px; }
+  .status-bar { text-align: center; margin-top: 30px; }
+  .status-bar .tag { font-size: 1.1rem; }
+  .controls { text-align: center; margin-top: 20px; }
+  .controls .btn { margin: 0 10px; }
+</style>
+</head>
+<body>
+<div class="grid-floor"></div>
+<div class="snow" id="snow"></div>
+<div class="content">
+  <div class="brand">THE MARK ANTHONY GROUP OF COMPANIES<i>2026 Holiday Party</i></div>
+  <h1 class="title"><span class="l1">Holiday Rewind</span><span class="l2">Back to the 90s</span></h1>
+
+  <div class="wrap">
+    <div class="qr-box join">
+      <h2>Join the Wheel</h2>
+      <div class="qr-container" id="qrJoin"></div>
+      <input id="linkJoin" aria-label="Join address" readonly>
+      <small>Scan to enter your name</small>
+    </div>
+    <div class="qr-box watch">
+      <h2>Watch Live</h2>
+      <div class="qr-container" id="qrWatch"></div>
+      <input id="linkWatch" aria-label="Watch address" readonly>
+      <small>Scan to watch the spin</small>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span class="tag cyan"><span id="count">0</span> on the wheel</span>
+    <span class="tag" id="entryStatus" style="margin-left: 12px;">Entries: OPEN</span>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="toggleEntries">Stop Entries</button>
+    <a href="/" class="btn sec">Go to Wheel</a>
+  </div>
+</div>
+
+<script>
+// snow
+const snow = document.getElementById('snow');
+for (let i = 0; i < 40; i++) {
+  const s = document.createElement('span'); s.textContent = '❄';
+  s.style.left = Math.random()*100 + 'vw';
+  s.style.fontSize = (10 + Math.random()*22) + 'px';
+  s.style.animationDuration = (8 + Math.random()*12) + 's';
+  s.style.animationDelay = (-Math.random()*20) + 's';
+  snow.append(s);
+}
+
+const baseUrl = location.origin;
+const linkJoin = document.getElementById('linkJoin');
+const linkWatch = document.getElementById('linkWatch');
+
+linkJoin.value = baseUrl + '/join';
+linkWatch.value = baseUrl + '/watch';
+
+function drawQr(el, url) {
+  try {
+    const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    el.innerHTML = qr.createImgTag(8, 0);
+  } catch (e) { el.textContent = 'QR error: ' + e.message; }
+}
+
+drawQr(document.getElementById('qrJoin'), linkJoin.value);
+drawQr(document.getElementById('qrWatch'), linkWatch.value);
+
+// Live count updates
+const es = new EventSource('/events');
+es.onmessage = (e) => {
+  const names = JSON.parse(e.data);
+  document.getElementById('count').textContent = names.length;
+};
+
+// Entry status
+let entriesOpen = true;
+const toggleBtn = document.getElementById('toggleEntries');
+const statusTag = document.getElementById('entryStatus');
+
+function updateEntryStatus(open) {
+  entriesOpen = open;
+  if (open) {
+    statusTag.textContent = 'Entries: OPEN';
+    statusTag.className = 'tag green';
+    toggleBtn.textContent = 'Stop Entries';
+    toggleBtn.className = 'btn';
+  } else {
+    statusTag.textContent = 'Entries: CLOSED';
+    statusTag.className = 'tag pink';
+    toggleBtn.textContent = 'Open Entries';
+    toggleBtn.className = 'btn sec';
+  }
+}
+
+// Check initial status
+fetch('/api/status').then(r => r.json()).then(d => updateEntryStatus(d.entriesOpen));
+
+es.addEventListener('entries', (e) => {
+  const data = JSON.parse(e.data);
+  updateEntryStatus(data.open);
+});
+
+toggleBtn.onclick = () => {
+  fetch('/api/entries', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ open: !entriesOpen })
+  });
+};
+
+// Keep awake
+setInterval(() => fetch('/health', {cache: 'no-store'}).catch(() => {}), 5 * 60 * 1000);
+</script>
+</body>
+</html>

@@ -24,6 +24,8 @@
   </style>
 </head>
 <body>
+  <div class="grid-floor"></div>
+  <div class="snow" id="snow"></div>
   <h1>HOLIDAY REWIND</h1>
   <h2>Back to the '90s</h2>
   
@@ -41,6 +43,17 @@
   </div>
 
   <script>
+    // Snowflakes
+    const snow = document.getElementById('snow');
+    for (let i = 0; i < 30; i++) {
+      const s = document.createElement('span'); s.textContent = '❄';
+      s.style.left = Math.random()*100 + 'vw';
+      s.style.fontSize = (10 + Math.random()*18) + 'px';
+      s.style.animationDuration = (8 + Math.random()*12) + 's';
+      s.style.animationDelay = (-Math.random()*20) + 's';
+      snow.append(s);
+    }
+
     const canvas = document.getElementById('wheel');
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height, cx = W/2, cy = H/2, R = W/2 - 40;
