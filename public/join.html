@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join the wheel</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#1e1b4b;color:#fff;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center}
+  .card{background:#fff;color:#111;padding:28px;border-radius:16px;width:min(92vw,360px);text-align:center}
+  input,button{width:100%;box-sizing:border-box;font-size:18px;padding:14px;border-radius:10px;margin-top:12px}
+  input{border:2px solid #c7d2fe}
+  button{border:0;background:#6366f1;color:#fff;font-weight:700}
+  #msg{margin-top:14px;min-height:22px}
+</style>
+</head>
+<body>
+<form class="card" id="f">
+  <h1>🎡 Join the wheel</h1>
+  <p>Enter your name to get a spot.</p>
+  <input id="name" maxlength="30" placeholder="Your name" autocomplete="name" required>
+  <button>Enter</button>
+  <div id="msg"></div>
+</form>
+<script>
+const f = document.getElementById('f'), msg = document.getElementById('msg');
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('name').value;
+  const r = await fetch('/api/join', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name})});
+  const j = await r.json();
+  if (r.ok) {
+    f.innerHTML = '<h1>✅ You\'re in!</h1><p>Good luck, <b></b>!</p>';
+    f.querySelector('b').textContent = j.name;
+  } else {
+    msg.textContent = j.error;
+    msg.style.color = '#b91c1c';
+  }
+});
+</script>
+</body>
+</html>
