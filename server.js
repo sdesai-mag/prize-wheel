@@ -1,10 +1,14 @@
 // Zero-dependency server: static pages + live name list over Server-Sent Events.
+// Names persist to Upstash Redis when UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are set.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 const MAX_NAMES = 300;
+const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
+const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+const REDIS_KEY = 'prize_wheel_names';
 
 let names = []; // [{id, name}]
 let nextId = 1;
@@ -19,6 +23,47 @@ const pages = {
 };
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8' };
 
+// --- Redis helpers (REST API, no dependencies) ---
+async function redisGet() {
+  if (!REDIS_URL || !REDIS_TOKEN) return null;
+  try {
+    const res = await fetch(`${REDIS_URL}/get/${REDIS_KEY}`, {
+      headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
+    });
+    const json = await res.json();
+    return json.result ? JSON.parse(json.result) : null;
+  } catch (e) {
+    console.error('Redis GET failed:', e.message);
+    return null;
+  }
+}
+
+async function redisSave() {
+  if (!REDIS_URL || !REDIS_TOKEN) return;
+  try {
+    await fetch(`${REDIS_URL}/set/${REDIS_KEY}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${REDIS_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ nextId, names }),
+    });
+  } catch (e) {
+    console.error('Redis SET failed:', e.message);
+  }
+}
+
+async function loadFromRedis() {
+  const data = await redisGet();
+  if (data && Array.isArray(data.names)) {
+    names = data.names;
+    nextId = data.nextId || (names.length ? Math.max(...names.map((n) => n.id)) + 1 : 1);
+    console.log(`Loaded ${names.length} names from Redis`);
+  }
+}
+
+// --- Core helpers ---
 function broadcast() {
   const data = `data: ${JSON.stringify(names)}\n\n`;
   for (const res of clients) res.write(data);
@@ -50,7 +95,8 @@ function send(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
-http.createServer(async (req, res) => {
+// --- HTTP Server ---
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 
@@ -92,6 +138,7 @@ http.createServer(async (req, res) => {
       return send(res, 409, { error: 'That name is already on the wheel.' });
     names.push({ id: nextId++, name: clean });
     broadcast();
+    redisSave(); // fire and forget
     return send(res, 200, { ok: true, name: clean });
   }
 
@@ -100,9 +147,16 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/api/reset') names = [];
     else names = names.filter((n) => n.id !== body.id);
     broadcast();
+    redisSave(); // fire and forget
     return send(res, 200, { ok: true });
   }
 
   res.writeHead(404);
   res.end('Not found');
-}).listen(PORT, () => console.log(`Running on http://localhost:${PORT}`));
+});
+
+// --- Startup ---
+(async () => {
+  await loadFromRedis();
+  server.listen(PORT, () => console.log(`Running on http://localhost:${PORT}`));
+})();
