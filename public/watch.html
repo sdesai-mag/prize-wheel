@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Watch the Wheel</title>
+  <link rel="stylesheet" href="/theme.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Righteous&display=swap" rel="stylesheet">
+  <style>
+    body { display: flex; flex-direction: column; align-items: center; padding: 10px; min-height: 100vh; box-sizing: border-box; }
+    h1 { font-size: 1.5rem; margin: 10px 0 5px; }
+    h2 { font-size: 1rem; margin: 0 0 10px; }
+    .wheel-container { position: relative; width: 95vw; max-width: 400px; aspect-ratio: 1; }
+    canvas { width: 100%; height: 100%; }
+    .pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 2.5rem; filter: drop-shadow(0 0 8px var(--yellow)); z-index: 10; }
+    .status { margin-top: 15px; font-size: 1.1rem; text-align: center; color: var(--cyan); }
+    .your-name { margin-top: 8px; font-size: 0.95rem; color: var(--yellow); text-align: center; }
+    .winner-banner { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.9); justify-content: center; align-items: center; flex-direction: column; z-index: 100; }
+    .winner-banner.show { display: flex; }
+    .winner-banner h2 { font-size: 1.5rem; color: var(--cyan); margin-bottom: 10px; }
+    .winner-banner .name { font-size: 2.5rem; color: var(--pink); animation: pulse 0.5s ease-in-out infinite alternate; }
+    @keyframes pulse { from { text-shadow: 0 0 20px var(--pink); } to { text-shadow: 0 0 40px var(--pink), 0 0 60px var(--magenta); } }
+    .winner-banner button { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>HOLIDAY REWIND</h1>
+  <h2>Back to the '90s</h2>
+  
+  <div class="wheel-container">
+    <div class="pointer">▼</div>
+    <canvas id="wheel" width="800" height="800"></canvas>
+  </div>
+  
+  <div class="status" id="status">Waiting for spin...</div>
+  <div class="your-name" id="yourName"></div>
+  
+  <div class="winner-banner" id="winner">
+    <h2>★ WINNER ★</h2>
+    <div class="name" id="winnerName"></div>
+    <button onclick="document.getElementById('winner').classList.remove('show')">Totally!</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height, cx = W/2, cy = H/2, R = W/2 - 40;
+    const colors = ['#ff2d95','#00e5ff','#ffe135','#b026ff','#ff6b35'];
+    let names = [], angle = 0, spinning = false, targetAngle = 0, spinStart = 0;
+    const SPIN_DURATION = 6000;
+
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      const n = names.length || 1;
+      const arc = 2*Math.PI/n;
+      
+      // Draw slices
+      for (let i = 0; i < n; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R, angle + i*arc, angle + (i+1)*arc);
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        ctx.strokeStyle = '#1a0a2e';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      
+      // Draw names
+      ctx.fillStyle = '#1a0a2e';
+      ctx.font = 'bold ' + Math.max(16, Math.min(32, 400/n)) + 'px Righteous, Impact, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < names.length && i < 80; i++) {
+        const a = angle + (i + 0.5) * arc;
+        ctx.save();
+        ctx.translate(cx + Math.cos(a)*R*0.6, cy + Math.sin(a)*R*0.6);
+        ctx.rotate(a + Math.PI/2);
+        ctx.fillText(names[i].name.slice(0,12), 0, 0);
+        ctx.restore();
+      }
+      
+      // Rim with lights
+      ctx.beginPath();
+      ctx.arc(cx, cy, R+15, 0, 2*Math.PI);
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 8;
+      ctx.shadowColor = '#00e5ff';
+      ctx.shadowBlur = 20;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      for (let i = 0; i < 24; i++) {
+        const a = i * Math.PI/12;
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a)*(R+15), cy + Math.sin(a)*(R+15), 6, 0, 2*Math.PI);
+        ctx.fillStyle = i % 2 ? '#ff2d95' : '#ffe135';
+        ctx.fill();
+      }
+      
+      // Center hub
+      ctx.beginPath();
+      ctx.arc(cx, cy, 50, 0, 2*Math.PI);
+      ctx.fillStyle = '#1a0a2e';
+      ctx.fill();
+      ctx.strokeStyle = '#ff2d95';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = '#ffe135';
+      ctx.font = 'bold 28px Bungee, Impact, sans-serif';
+      ctx.fillText("'90s", cx, cy + 4);
+    }
+
+    function easeOut(t) {
+      return 1 - Math.pow(1 - t, 4);
+    }
+
+    function animateSpin() {
+      if (!spinning) return;
+      const elapsed = Date.now() - spinStart;
+      const progress = Math.min(elapsed / SPIN_DURATION, 1);
+      angle = easeOut(progress) * targetAngle;
+      draw();
+      
+      if (progress < 1) {
+        requestAnimationFrame(animateSpin);
+      } else {
+        spinning = false;
+        // Calculate winner
+        const n = names.length;
+        if (n > 0) {
+          const arc = 2 * Math.PI / n;
+          const normalizedAngle = (((-angle % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI));
+          const pointerAngle = 3 * Math.PI / 2; // top
+          const winIndex = Math.floor(((pointerAngle - normalizedAngle + 2*Math.PI) % (2*Math.PI)) / arc) % n;
+          const winner = names[winIndex];
+          if (winner) {
+            document.getElementById('winnerName').textContent = winner.name;
+            document.getElementById('winner').classList.add('show');
+            document.getElementById('status').textContent = '🎉 ' + winner.name + ' wins!';
+          }
+        }
+      }
+    }
+
+    // Listen for spin events from server
+    const es = new EventSource('/events');
+    es.onmessage = (e) => {
+      const data = JSON.parse(e.data);
+      if (Array.isArray(data)) {
+        names = data;
+        document.getElementById('status').textContent = names.length + ' on the wheel';
+        if (!spinning) draw();
+      }
+    };
+    
+    es.addEventListener('spin', (e) => {
+      const data = JSON.parse(e.data);
+      if (!spinning && names.length > 0) {
+        spinning = true;
+        spinStart = Date.now();
+        targetAngle = data.targetAngle;
+        document.getElementById('status').textContent = 'Spinning...';
+        animateSpin();
+      }
+    });
+
+    es.addEventListener('winner', (e) => {
+      const data = JSON.parse(e.data);
+      document.getElementById('winnerName').textContent = data.name;
+      document.getElementById('winner').classList.add('show');
+      document.getElementById('status').textContent = '🎉 ' + data.name + ' wins!';
+    });
+
+    draw();
+
+    // Show personalized message if name was passed
+    const params = new URLSearchParams(location.search);
+    const yourName = params.get('name');
+    if (yourName) {
+      document.getElementById('yourName').textContent = 'Good luck, ' + yourName + '!';
+    }
+  </script>
+</body>
+</html>

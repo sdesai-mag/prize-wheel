@@ -52,9 +52,8 @@ f.addEventListener('submit', async (e) => {
       body: JSON.stringify({name: document.getElementById('name').value})});
     const j = await r.json();
     if (r.ok) {
-      f.classList.add('done');
-      f.innerHTML = '<h2>You\'re in!</h2><p>Good luck, <b></b>! Watch the big screen.</p>';
-      f.querySelector('b').textContent = j.name;
+      // Redirect to watch page so they can see the spin live
+      window.location.href = '/watch?name=' + encodeURIComponent(j.name);
       return;
     }
     msg.textContent = j.error;

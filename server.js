@@ -18,6 +18,7 @@ const hits = new Map(); // ip -> [timestamps]
 const pages = {
   '/': 'host.html',
   '/join': 'join.html',
+  '/watch': 'watch.html',
   '/qrcode.js': 'qrcode.js',
   '/theme.css': 'theme.css',
 };
@@ -70,6 +71,11 @@ async function loadFromRedis() {
 function broadcast() {
   const data = `data: ${JSON.stringify(names)}\n\n`;
   for (const res of clients) res.write(data);
+}
+
+function broadcastEvent(event, data) {
+  const msg = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const res of clients) res.write(msg);
 }
 
 function limited(ip) {
@@ -143,6 +149,18 @@ const server = http.createServer(async (req, res) => {
     broadcast();
     redisSave(); // fire and forget
     return send(res, 200, { ok: true, name: clean });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/spin') {
+    const body = await readJson(req);
+    broadcastEvent('spin', { targetAngle: body.targetAngle });
+    return send(res, 200, { ok: true });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/winner') {
+    const body = await readJson(req);
+    broadcastEvent('winner', { name: body.name });
+    return send(res, 200, { ok: true });
   }
 
   if (req.method === 'POST' && (url.pathname === '/api/remove' || url.pathname === '/api/reset')) {

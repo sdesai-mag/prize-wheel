@@ -178,6 +178,8 @@ document.getElementById('spin').onclick = () => {
   const start = angle, cur = ((start % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI);
   const delta = ((target - cur) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) + 2*Math.PI*(6 + Math.floor(Math.random()*3));
   const dur = 6000, t0 = performance.now();
+  // Broadcast spin to spectators
+  fetch('/api/spin', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({targetAngle: delta})});
   (function step(t) {
     const p = Math.min(1, (t - t0)/dur), ease = 1 - Math.pow(1-p, 4);
     angle = start + delta*ease; draw();
@@ -187,6 +189,8 @@ document.getElementById('spin').onclick = () => {
     document.getElementById('wname').textContent = winner.name;
     document.getElementById('winner').style.display = 'flex';
     window.lastWinner = winner;
+    // Broadcast winner to spectators
+    fetch('/api/winner', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name: winner.name})});
   })(t0);
 };
 
