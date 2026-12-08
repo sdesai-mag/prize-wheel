@@ -196,6 +196,8 @@ document.getElementById('spin').onclick = () => {
 
 document.getElementById('close').onclick = async () => {
   document.getElementById('winner').style.display = 'none';
+  // Tell spectators to dismiss the winner banner
+  fetch('/api/dismiss', {method:'POST'});
   if (document.getElementById('rm').checked && window.lastWinner) await hostAction('/api/remove', {id: window.lastWinner.id});
   window.lastWinner = null;
   if (pendingNames) { names = pendingNames; pendingNames = null; renderList(); draw(); }

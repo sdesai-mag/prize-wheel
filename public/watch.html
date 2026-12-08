@@ -38,7 +38,6 @@
   <div class="winner-banner" id="winner">
     <h2>★ WINNER ★</h2>
     <div class="name" id="winnerName"></div>
-    <button onclick="document.getElementById('winner').classList.remove('show')">Totally!</button>
   </div>
 
   <script>
@@ -169,6 +168,11 @@
       document.getElementById('winnerName').textContent = data.name;
       document.getElementById('winner').classList.add('show');
       document.getElementById('status').textContent = '🎉 ' + data.name + ' wins!';
+    });
+
+    es.addEventListener('dismiss', () => {
+      document.getElementById('winner').classList.remove('show');
+      document.getElementById('status').textContent = names.length + ' on the wheel';
     });
 
     draw();

@@ -163,6 +163,11 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, { ok: true });
   }
 
+  if (req.method === 'POST' && url.pathname === '/api/dismiss') {
+    broadcastEvent('dismiss', {});
+    return send(res, 200, { ok: true });
+  }
+
   if (req.method === 'POST' && (url.pathname === '/api/remove' || url.pathname === '/api/reset')) {
     const body = await readJson(req);
     if (url.pathname === '/api/reset') names = [];
