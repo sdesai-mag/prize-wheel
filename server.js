@@ -41,14 +41,17 @@ async function redisGet() {
 async function redisSave() {
   if (!REDIS_URL || !REDIS_TOKEN) return;
   try {
-    await fetch(`${REDIS_URL}/set/${REDIS_KEY}`, {
+    const value = JSON.stringify({ nextId, names });
+    const res = await fetch(`${REDIS_URL}`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${REDIS_TOKEN}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ nextId, names }),
+      body: JSON.stringify(['SET', REDIS_KEY, value]),
     });
+    const json = await res.json();
+    if (json.error) console.error('Redis SET error:', json.error);
   } catch (e) {
     console.error('Redis SET failed:', e.message);
   }
