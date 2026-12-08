@@ -59,6 +59,11 @@ http.createServer(async (req, res) => {
     return fs.createReadStream(path.join(__dirname, 'public', pages[url.pathname])).pipe(res);
   }
 
+  if (url.pathname === '/health') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    return res.end('ok');
+  }
+
   if (req.method === 'GET' && url.pathname === '/api/info') {
     const ips = Object.values(require('os').networkInterfaces()).flat().filter((i) => i.family === 'IPv4' && !i.internal).map((i) => i.address);
     return send(res, 200, { ips });

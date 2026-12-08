@@ -199,6 +199,8 @@ document.getElementById('close').onclick = async () => {
 document.getElementById('reset').onclick = () => confirm('Remove everyone?') && hostAction('/api/reset', {});
 draw();
 document.fonts && document.fonts.ready.then(draw); // redraw once Bungee loads
+// keep the free Render instance awake while this screen is open
+setInterval(() => fetch('/health', {cache: 'no-store'}).catch(() => {}), 5 * 60 * 1000);
 </script>
 </body>
 </html>
