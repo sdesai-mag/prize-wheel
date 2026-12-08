@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday Rewind: Posters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Righteous&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
+<script src="/qrcode.js"></script>
+<style>
+  body{padding:20px}
+  .bar{max-width:900px;margin:0 auto 20px;text-align:center}
+  .bar input{width:min(90vw,420px);padding:8px;font-family:inherit;font-size:16px;text-align:center;background:#fff;color:#0a0b3d;border:3px solid var(--cyan)}
+  .bar small{display:block;margin-top:6px;opacity:.75}
+  .posters{display:flex;flex-wrap:wrap;gap:30px;justify-content:center}
+  .poster{text-align:center}
+  canvas{width:min(90vw,432px);height:auto;display:block;box-shadow:0 0 24px rgba(255,46,154,.5);margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="content">
+  <div class="bar">
+    <label>Site address<br><input id="base"></label>
+    <small>The QR codes point to this address. Use your live Render address, not localhost.</small>
+  </div>
+  <div class="posters">
+    <div class="poster"><canvas id="join" width="1080" height="1350"></canvas><button class="btn" data-for="join">Download join poster</button></div>
+    <div class="poster"><canvas id="watch" width="1080" height="1350"></canvas><button class="btn" data-for="watch">Download watch poster</button></div>
+  </div>
+</div>
+<script>
+const W = 1080, H = 1350;
+const NAVY = '#0a0b3d', PINK = '#ff2e9a', CYAN = '#22e4f0', YELLOW = '#f7d63a';
+const BUNGEE = "'Bungee', Impact, sans-serif", BODY = "'Righteous', system-ui, sans-serif";
+const baseEl = document.getElementById('base');
+baseEl.value = location.origin;
+
+// fixed snowflake layout so both posters match and redraws do not jitter
+const flakes = Array.from({length: 26}, (_, i) => ({
+  x: (i * 397) % W, y: (i * 613) % (H * 0.62), s: 18 + (i * 7) % 30, o: 0.35 + ((i * 13) % 50) / 100,
+}));
+
+function background(ctx) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, NAVY); g.addColorStop(0.45, '#1a0f5c'); g.addColorStop(0.75, '#3b0a6e'); g.addColorStop(1, '#5a128f');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const rg = ctx.createRadialGradient(W/2, 0, 0, W/2, 0, W * 0.8);
+  rg.addColorStop(0, 'rgba(40,50,180,.55)'); rg.addColorStop(1, 'rgba(40,50,180,0)');
+  ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+
+  // perspective grid floor
+  const horizon = H * 0.80, vx = W / 2;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, horizon, W, H - horizon); ctx.clip();
+  ctx.lineWidth = 2;
+  for (let i = -14; i <= 14; i++) {
+    ctx.strokeStyle = 'rgba(255,46,154,.55)';
+    ctx.beginPath(); ctx.moveTo(vx, horizon); ctx.lineTo(vx + i * 160, H); ctx.stroke();
+  }
+  for (let k = 0; k < 12; k++) {
+    const y = horizon + (H - horizon) * Math.pow(k / 11, 2);
+    ctx.strokeStyle = `rgba(34,228,240,${0.2 + 0.6 * k / 11})`;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  ctx.restore();
+  const hg = ctx.createLinearGradient(0, horizon - 30, 0, horizon + 30);
+  hg.addColorStop(0, 'rgba(255,46,154,0)'); hg.addColorStop(0.5, 'rgba(255,46,154,.7)'); hg.addColorStop(1, 'rgba(255,46,154,0)');
+  ctx.fillStyle = hg; ctx.fillRect(0, horizon - 30, W, 60);
+
+  // snow
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  flakes.forEach(f => {
+    ctx.globalAlpha = f.o; ctx.fillStyle = '#fff'; ctx.font = `${f.s}px sans-serif`;
+    ctx.shadowColor = '#9ff'; ctx.shadowBlur = 10; ctx.fillText('❄', f.x, f.y);
+  });
+  ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+}
+
+function header(ctx, subtitle) {
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#fff'; ctx.font = '30px Georgia, serif';
+  ctx.fillText('THE MARK ANTHONY GROUP OF COMPANIES', W/2, 90);
+  ctx.fillStyle = YELLOW; ctx.font = 'italic 28px Georgia, serif';
+  ctx.fillText('2026 Holiday Party', W/2, 132);
+
+  // HOLIDAY REWIND: pink with yellow + dark offset shadows
+  let fs = 100;
+  do { ctx.font = `${fs}px ${BUNGEE}`; fs -= 2; } while (ctx.measureText('HOLIDAY REWIND').width > W - 100 && fs > 40);
+  ctx.fillStyle = '#5b0b4a'; ctx.fillText('HOLIDAY REWIND', W/2 + 10, 270);
+  ctx.fillStyle = YELLOW; ctx.fillText('HOLIDAY REWIND', W/2 + 5, 265);
+  ctx.shadowColor = 'rgba(255,46,154,.8)'; ctx.shadowBlur = 30;
+  ctx.fillStyle = PINK; ctx.fillText('HOLIDAY REWIND', W/2, 260);
+  ctx.shadowBlur = 0;
+
+  // subtitle: cyan, skewed
+  ctx.save();
+  ctx.translate(W/2, 370); ctx.transform(1, 0, -0.2, 1, 0, 0);
+  ctx.font = `70px ${BUNGEE}`;
+  ctx.fillStyle = PINK; ctx.fillText(subtitle, 5, 5);
+  ctx.shadowColor = 'rgba(34,228,240,.9)'; ctx.shadowBlur = 24;
+  ctx.fillStyle = CYAN; ctx.fillText(subtitle, 0, 0);
+  ctx.restore();
+}
+
+function tag(ctx, text, y, bg, fg, border, size) {
+  ctx.font = `${size}px ${BUNGEE}`;
+  const w = ctx.measureText(text).width + 70, h = size + 40, x = (W - w) / 2;
+  ctx.fillStyle = border; ctx.fillRect(x + 10, y + 10, w, h);
+  ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+  ctx.lineWidth = 5; ctx.strokeStyle = border; ctx.strokeRect(x, y, w, h);
+  ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, W/2, y + h/2 + 3);
+  ctx.textBaseline = 'alphabetic';
+}
+
+function qrBlock(ctx, url, y) {
+  const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+  const n = qr.getModuleCount(), size = 440, pad = 30, cell = size / n, x = (W - size) / 2 - pad;
+  ctx.fillStyle = PINK; ctx.fillRect(x + 14, y + 14, size + pad*2, size + pad*2);
+  ctx.fillStyle = '#fff'; ctx.fillRect(x, y, size + pad*2, size + pad*2);
+  ctx.lineWidth = 8; ctx.strokeStyle = CYAN; ctx.strokeRect(x, y, size + pad*2, size + pad*2);
+  ctx.fillStyle = NAVY;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+    if (qr.isDark(r, c)) ctx.fillRect(Math.floor(x + pad + c*cell), Math.floor(y + pad + r*cell), Math.ceil(cell), Math.ceil(cell));
+  return y + size + pad*2;
+}
+
+function footer(ctx, url, line, y) {
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fff'; ctx.font = `34px ${BODY}`;
+  ctx.fillText(line, W/2, y);
+  ctx.fillStyle = CYAN; ctx.font = `28px ${BODY}`;
+  ctx.fillText(url.replace(/^https?:\/\//, ''), W/2, y + 48);
+}
+
+function poster(id, subtitle, call, url, line) {
+  const ctx = document.getElementById(id).getContext('2d');
+  background(ctx);
+  header(ctx, subtitle);
+  tag(ctx, call, 440, PINK, '#fff', CYAN, 46);
+  const bottom = qrBlock(ctx, url, 580);
+  footer(ctx, url, line, bottom + 70);
+}
+
+function render() {
+  const base = baseEl.value.trim().replace(/\/+$/, '');
+  try {
+    poster('join', 'SPIN TO WIN!', 'SCAN TO ENTER', base + '/join', 'Enter your name to get on the prize wheel');
+    poster('watch', 'WATCH LIVE!', 'SCAN TO WATCH', base + '/watch', 'Follow every spin live on your phone');
+  } catch (e) { alert('Could not draw posters: ' + e.message); }
+}
+
+document.querySelectorAll('button[data-for]').forEach(b => b.onclick = () => {
+  const id = b.dataset.for;
+  document.getElementById(id).toBlob(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `holiday-rewind-${id}-poster.png`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }, 'image/png');
+});
+baseEl.addEventListener('input', render);
+
+render();
+Promise.all([document.fonts.load(`100px ${BUNGEE}`), document.fonts.load(`34px ${BODY}`)])
+  .then(render, render);
+</script>
+</body>
+</html>

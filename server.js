@@ -21,6 +21,7 @@ const pages = {
   '/join': 'join.html',
   '/watch': 'watch.html',
   '/qr': 'qr.html',
+  '/posters': 'posters.html',
   '/qrcode.js': 'qrcode.js',
   '/theme.css': 'theme.css',
 };
