@@ -4,7 +4,6 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const HOST_PIN = process.env.HOST_PIN || '1234'; // set HOST_PIN in production
 const MAX_NAMES = 300;
 
 let names = []; // [{id, name}]
@@ -91,7 +90,6 @@ http.createServer(async (req, res) => {
 
   if (req.method === 'POST' && (url.pathname === '/api/remove' || url.pathname === '/api/reset')) {
     const body = await readJson(req);
-    if (body.pin !== HOST_PIN) return send(res, 403, { error: 'Wrong PIN.' });
     if (url.pathname === '/api/reset') names = [];
     else names = names.filter((n) => n.id !== body.id);
     broadcast();

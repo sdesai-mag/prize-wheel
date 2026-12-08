@@ -65,7 +65,7 @@ if (/^(localhost|127\.)/.test(location.hostname)) {
 
 const colors = ['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316'];
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-let names = [], angle = 0, spinning = false, pin = null;
+let names = [], angle = 0, spinning = false;
 
 function draw() {
   const s = cv.width, r = s/2 - 8;
@@ -106,10 +106,8 @@ function renderList() {
 }
 
 async function hostAction(url, body) {
-  if (pin === null) pin = prompt('Host PIN:');
-  if (pin === null) return;
-  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({...body, pin})});
-  if (!r.ok) { alert((await r.json()).error); pin = null; }
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) alert((await r.json()).error);
 }
 
 const es = new EventSource('/events');
