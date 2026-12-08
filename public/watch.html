@@ -181,6 +181,14 @@
       document.getElementById('winnerName').textContent = data.name;
       document.getElementById('winner').classList.add('show');
       document.getElementById('status').textContent = '🎉 ' + data.name + ' wins!';
+      // Check if this viewer won
+      const params = new URLSearchParams(location.search);
+      const yourName = params.get('name');
+      if (yourName && yourName.toLowerCase() === data.name.toLowerCase()) {
+        document.getElementById('yourName').textContent = '🎉 Congratulations, ' + yourName + '! 🎉';
+        document.getElementById('yourName').style.color = 'var(--pink)';
+        document.getElementById('yourName').style.fontSize = '1.2rem';
+      }
     });
 
     es.addEventListener('dismiss', () => {
