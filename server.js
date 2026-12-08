@@ -15,7 +15,9 @@ const pages = {
   '/': 'host.html',
   '/join': 'join.html',
   '/qrcode.js': 'qrcode.js',
+  '/theme.css': 'theme.css',
 };
+const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html; charset=utf-8' };
 
 function broadcast() {
   const data = `data: ${JSON.stringify(names)}\n\n`;
@@ -53,7 +55,7 @@ http.createServer(async (req, res) => {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 
   if (req.method === 'GET' && pages[url.pathname]) {
-    res.writeHead(200, { 'Content-Type': url.pathname.endsWith('.js') ? 'text/javascript' : 'text/html; charset=utf-8' });
+    res.writeHead(200, { 'Content-Type': types[path.extname(pages[url.pathname])] });
     return fs.createReadStream(path.join(__dirname, 'public', pages[url.pathname])).pipe(res);
   }
 

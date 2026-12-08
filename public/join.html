@@ -3,38 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Join the wheel</title>
+<title>Holiday Rewind: Join the wheel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Righteous&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
 <style>
-  body{font-family:system-ui,sans-serif;background:#1e1b4b;color:#fff;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center}
-  .card{background:#fff;color:#111;padding:28px;border-radius:16px;width:min(92vw,360px);text-align:center}
-  input,button{width:100%;box-sizing:border-box;font-size:18px;padding:14px;border-radius:10px;margin-top:12px}
-  input{border:2px solid #c7d2fe}
-  button{border:0;background:#6366f1;color:#fff;font-weight:700}
-  #msg{margin-top:14px;min-height:22px}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .content{width:min(94vw,400px);text-align:center}
+  .panel{margin-top:22px}
+  .panel p{margin:0 0 14px}
+  input{width:100%;font-size:20px;padding:14px;font-family:inherit;text-align:center;
+    background:#fff;color:#0a0b3d;border:3px solid var(--cyan);box-shadow:4px 4px 0 var(--pink);outline:none}
+  .btn{width:100%;margin:18px 0 0}
+  #msg{margin-top:14px;min-height:22px;color:var(--yellow)}
+  .done h2{font-family:'Bungee',sans-serif;color:var(--cyan);font-size:30px;margin:6px 0;text-shadow:2px 2px 0 var(--pink)}
+  .done b{color:var(--yellow)}
 </style>
 </head>
 <body>
-<form class="card" id="f">
-  <h1>🎡 Join the wheel</h1>
-  <p>Enter your name to get a spot.</p>
-  <input id="name" maxlength="30" placeholder="Your name" autocomplete="name" required>
-  <button>Enter</button>
-  <div id="msg"></div>
-</form>
+<div class="grid-floor"></div>
+<div class="snow" id="snow"></div>
+<div class="content">
+  <div class="brand">THE MARK ANTHONY GROUP OF COMPANIES<i>2026 Holiday Party</i></div>
+  <h1 class="title"><span class="l1">Holiday Rewind</span><span class="l2">Back to the 90s</span></h1>
+  <form class="panel" id="f">
+    <p>Enter your name to get on the prize wheel!</p>
+    <input id="name" maxlength="30" placeholder="Your name" autocomplete="name" required>
+    <button class="btn">I'm in!</button>
+    <div id="msg"></div>
+  </form>
+</div>
 <script>
+const snow = document.getElementById('snow');
+for (let i = 0; i < 25; i++) {
+  const s = document.createElement('span'); s.textContent = '❄';
+  s.style.left = Math.random()*100 + 'vw';
+  s.style.fontSize = (10 + Math.random()*18) + 'px';
+  s.style.animationDuration = (8 + Math.random()*12) + 's';
+  s.style.animationDelay = (-Math.random()*20) + 's';
+  snow.append(s);
+}
 const f = document.getElementById('f'), msg = document.getElementById('msg');
 f.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const name = document.getElementById('name').value;
-  const r = await fetch('/api/join', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name})});
-  const j = await r.json();
-  if (r.ok) {
-    f.innerHTML = '<h1>✅ You\'re in!</h1><p>Good luck, <b></b>!</p>';
-    f.querySelector('b').textContent = j.name;
-  } else {
+  const btn = f.querySelector('button'); btn.disabled = true;
+  try {
+    const r = await fetch('/api/join', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name: document.getElementById('name').value})});
+    const j = await r.json();
+    if (r.ok) {
+      f.classList.add('done');
+      f.innerHTML = '<h2>You\'re in!</h2><p>Good luck, <b></b>! Watch the big screen.</p>';
+      f.querySelector('b').textContent = j.name;
+      return;
+    }
     msg.textContent = j.error;
-    msg.style.color = '#b91c1c';
-  }
+  } catch { msg.textContent = 'Connection problem. Try again.'; }
+  btn.disabled = false;
 });
 </script>
 </body>

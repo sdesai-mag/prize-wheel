@@ -3,49 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spin the wheel</title>
+<title>Holiday Rewind: Prize Wheel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Righteous&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
 <script src="/qrcode.js"></script>
 <style>
-  body{font-family:system-ui,sans-serif;background:#1e1b4b;color:#fff;margin:0;padding:20px}
-  .wrap{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start;max-width:1200px;margin:auto}
-  .stage{position:relative;width:min(92vw,560px)}
+  body{padding:10px 20px 40px}
+  .wrap{display:flex;flex-wrap:wrap;gap:32px;justify-content:center;align-items:flex-start;max-width:1250px;margin:18px auto 0}
+  .stage{position:relative;width:min(92vw,600px)}
+  .stage::before{content:"";position:absolute;inset:-14px;border-radius:50%;
+    background:conic-gradient(var(--pink),var(--cyan),var(--yellow),var(--pink));filter:blur(18px);opacity:.55;z-index:-1}
   canvas{width:100%;height:auto;display:block}
-  .pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:34px solid #fbbf24;filter:drop-shadow(0 2px 2px #000)}
-  .side{width:min(92vw,320px);text-align:center}
-  #qr{background:#fff;padding:12px;border-radius:12px;display:inline-block}
-  #qr img{display:block;width:240px;height:240px}
-  button{font-size:18px;padding:12px 20px;border:0;border-radius:10px;background:#6366f1;color:#fff;font-weight:700;cursor:pointer;margin:4px}
-  button.sec{background:#475569}
-  button:disabled{opacity:.5}
-  #list{list-style:none;padding:0;max-height:220px;overflow:auto;text-align:left}
-  #list li{display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #4338ca}
-  #list button{padding:0 8px;font-size:14px;background:#b91c1c;margin:0}
-  #winner{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:5}
-  #winner div{background:#fff;color:#111;padding:40px 60px;border-radius:20px;text-align:center}
-  #winner h1{font-size:clamp(32px,8vw,72px);margin:10px 0}
-  small{opacity:.7;word-break:break-all}
+  .pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;z-index:3;
+    border-left:20px solid transparent;border-right:20px solid transparent;border-top:44px solid var(--yellow);
+    filter:drop-shadow(0 0 6px var(--yellow)) drop-shadow(3px 3px 0 var(--pink))}
+  .side{width:min(92vw,340px);text-align:center}
+  .side h2{font-family:'Bungee',sans-serif;margin:0 0 12px;color:var(--yellow);text-shadow:2px 2px 0 var(--pink)}
+  #qr{background:#fff;padding:12px;display:inline-block;border:4px solid var(--cyan);box-shadow:6px 6px 0 var(--pink)}
+  #qr img{display:block;width:230px;height:230px}
+  #link{width:100%;margin-top:14px;padding:6px;text-align:center;background:transparent;color:var(--cyan);border:1px dashed var(--cyan);font-family:inherit}
+  small{display:block;opacity:.6;font-size:11px;margin-top:4px}
+  .count{margin:16px 0 10px}
+  .opt{display:block;margin:10px 0;font-size:14px}
+  #list{list-style:none;padding:0;margin:10px 0 0;max-height:200px;overflow:auto;text-align:left}
+  #list li{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-bottom:1px solid rgba(34,228,240,.3)}
+  #list button{padding:0 8px;font-size:16px;background:transparent;color:var(--pink);border:1px solid var(--pink);cursor:pointer}
+  #winner{position:fixed;inset:0;background:rgba(5,5,30,.85);display:none;align-items:center;justify-content:center;z-index:10}
+  #winner .panel{text-align:center;padding:40px 60px;max-width:90vw}
+  #winner .lbl{font-family:'Bungee',sans-serif;color:var(--yellow);font-size:24px}
+  #winner h1{font-family:'Bungee',sans-serif;font-size:clamp(36px,8vw,84px);margin:14px 0 24px;color:var(--pink);
+    text-shadow:3px 3px 0 var(--cyan),0 0 30px rgba(255,46,154,.8);animation:pulse 1s ease-in-out infinite alternate}
+  @keyframes pulse{to{transform:scale(1.06)}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="stage">
-    <div class="pointer"></div>
-    <canvas id="c" width="900" height="900"></canvas>
-  </div>
-  <div class="side">
-    <h2>Scan to join</h2>
-    <div id="qr"></div>
-    <p><input id="link" style="width:100%;box-sizing:border-box;padding:6px;text-align:center"><small>Edit this address if phones cannot reach it</small></p>
-    <h3><span id="count">0</span> on the wheel</h3>
-    <button id="spin">SPIN</button>
-    <button class="sec" id="reset">Clear all</button>
-    <label><input type="checkbox" id="rm" checked> Remove winner after spin</label>
-    <ul id="list"></ul>
+<div class="grid-floor"></div>
+<div class="snow" id="snow"></div>
+<div class="content">
+  <div class="brand">THE MARK ANTHONY GROUP OF COMPANIES<i>2026 Holiday Party</i></div>
+  <h1 class="title"><span class="l1">Holiday Rewind</span><span class="l2">Back to the 90s</span></h1>
+
+  <div class="wrap">
+    <div class="stage">
+      <div class="pointer"></div>
+      <canvas id="c" width="900" height="900"></canvas>
+    </div>
+    <div class="side panel">
+      <h2>Scan to join!</h2>
+      <div id="qr"></div>
+      <input id="link" aria-label="Join address">
+      <small>Edit this address if phones cannot reach it</small>
+      <div class="count"><span class="tag cyan"><span id="count">0</span> on the wheel</span></div>
+      <button class="btn" id="spin">SPIN!</button>
+      <button class="btn sec" id="reset">Clear all</button>
+      <label class="opt"><input type="checkbox" id="rm" checked> Remove winner after spin</label>
+      <ul id="list"></ul>
+    </div>
   </div>
 </div>
-<div id="winner"><div><div>🎉 Winner 🎉</div><h1 id="wname"></h1><button id="close">OK</button></div></div>
+<div id="winner"><div class="panel"><div class="lbl">★ Winner ★</div><h1 id="wname"></h1><button class="btn" id="close">Totally!</button></div></div>
 
 <script>
+// snow
+const snow = document.getElementById('snow');
+for (let i = 0; i < 40; i++) {
+  const s = document.createElement('span'); s.textContent = '❄';
+  s.style.left = Math.random()*100 + 'vw';
+  s.style.fontSize = (10 + Math.random()*22) + 'px';
+  s.style.animationDuration = (8 + Math.random()*12) + 's';
+  s.style.animationDelay = (-Math.random()*20) + 's';
+  snow.append(s);
+}
+
 const linkEl = document.getElementById('link');
 function drawQr() {
   try {
@@ -63,34 +93,54 @@ if (/^(localhost|127\.)/.test(location.hostname)) {
   });
 }
 
-const colors = ['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316'];
+// poster palette: [fill, text]
+const colors = [['#ff2e9a','#fff'],['#22e4f0','#0a0b3d'],['#f7d63a','#0a0b3d'],['#6a1fb5','#fff'],['#0f1a8a','#fff'],['#b9a93a','#0a0b3d']];
+const FONT = "'Bungee', Impact, sans-serif";
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 let names = [], angle = 0, spinning = false;
 
 function draw() {
-  const s = cv.width, r = s/2 - 8;
+  const s = cv.width, c = s/2, r = c - 24;
   ctx.clearRect(0,0,s,s);
+  // outer neon rim
+  ctx.beginPath(); ctx.arc(c,c,r+14,0,2*Math.PI); ctx.fillStyle = '#0a0b3d'; ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = '#22e4f0'; ctx.shadowColor = '#22e4f0'; ctx.shadowBlur = 20; ctx.stroke(); ctx.shadowBlur = 0;
   if (!names.length) {
-    ctx.fillStyle = '#312e81'; ctx.beginPath(); ctx.arc(s/2,s/2,r,0,7); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '40px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('Waiting for names…', s/2, s/2);
+    ctx.beginPath(); ctx.arc(c,c,r,0,2*Math.PI); ctx.fillStyle = '#1a0f5c'; ctx.fill();
+    ctx.fillStyle = '#ff2e9a'; ctx.font = `44px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Waiting for', c, c-30); ctx.fillStyle = '#22e4f0'; ctx.fillText('names…', c, c+30);
     return;
   }
-  const n = names.length, a = 2*Math.PI/n;
-  ctx.save(); ctx.translate(s/2,s/2); ctx.rotate(angle);
+  let n = names.length, a = 2*Math.PI/n;
+  ctx.save(); ctx.translate(c,c); ctx.rotate(angle);
   names.forEach((p,i) => {
+    // avoid same colour on first/last slice when wrapping
+    let ci = i % colors.length; if (i === n-1 && n > 1 && ci === 0) ci = 1;
+    const [fill, txt] = colors[ci];
     ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,r,i*a,(i+1)*a); ctx.closePath();
-    ctx.fillStyle = colors[i % colors.length]; ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = n > 60 ? 0.5 : 2; ctx.stroke();
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.strokeStyle = '#0a0b3d'; ctx.lineWidth = n > 60 ? 1 : 4; ctx.stroke();
     if (n <= 80) {
-      ctx.save(); ctx.rotate(i*a + a/2); ctx.textAlign = 'right'; ctx.fillStyle = '#fff';
-      const fs = Math.max(10, Math.min(36, 2*Math.PI*r/n*0.6));
-      ctx.font = `bold ${fs}px system-ui`; ctx.textBaseline = 'middle';
-      ctx.fillText(p.name.length > 18 ? p.name.slice(0,17)+'…' : p.name, r-20, 0);
+      ctx.save(); ctx.rotate(i*a + a/2); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = txt;
+      const fs = Math.max(10, Math.min(34, 2*Math.PI*r/n*0.55));
+      ctx.font = `${fs}px ${FONT}`;
+      ctx.fillText(p.name.length > 16 ? p.name.slice(0,15)+'…' : p.name, r-24, 0);
       ctx.restore();
     }
   });
   ctx.restore();
+  // rim lights
+  const bulbs = 24;
+  for (let i = 0; i < bulbs; i++) {
+    const t = i/bulbs*2*Math.PI;
+    ctx.beginPath(); ctx.arc(c + (r+14)*Math.cos(t), c + (r+14)*Math.sin(t), 6, 0, 2*Math.PI);
+    ctx.fillStyle = i % 2 ? '#f7d63a' : '#ff2e9a'; ctx.fill();
+  }
+  // hub
+  ctx.beginPath(); ctx.arc(c,c,60,0,2*Math.PI); ctx.fillStyle = '#0a0b3d'; ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = '#ff2e9a'; ctx.stroke();
+  ctx.fillStyle = '#f7d63a'; ctx.font = `30px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText("'90s", c, c+2);
 }
 
 function renderList() {
@@ -99,7 +149,7 @@ function renderList() {
   names.forEach(p => {
     const li = document.createElement('li');
     const sp = document.createElement('span'); sp.textContent = p.name;
-    const b = document.createElement('button'); b.textContent = '×';
+    const b = document.createElement('button'); b.textContent = '×'; b.title = 'Remove';
     b.onclick = () => hostAction('/api/remove', {id: p.id});
     li.append(sp, b); ul.append(li);
   });
@@ -110,19 +160,23 @@ async function hostAction(url, body) {
   if (!r.ok) alert((await r.json()).error);
 }
 
-const es = new EventSource('/events');
-es.onmessage = (e) => { if (spinning) return pendingNames = JSON.parse(e.data), undefined; names = JSON.parse(e.data); renderList(); draw(); };
 let pendingNames = null;
+const es = new EventSource('/events');
+es.onmessage = (e) => {
+  const list = JSON.parse(e.data);
+  if (spinning) { pendingNames = list; return; }
+  names = list; renderList(); draw();
+};
 
 document.getElementById('spin').onclick = () => {
   if (spinning || !names.length) return;
   spinning = true; document.getElementById('spin').disabled = true;
   const n = names.length, a = 2*Math.PI/n;
   const w = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 2**32 * n);
-  // pointer is at top (-90deg). Slice w center must land there.
+  // pointer is at top (-90deg). Slice w must land there.
   const target = -Math.PI/2 - (w*a + a/2) - (Math.random()-0.5)*a*0.8;
   const start = angle, cur = ((start % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI);
-  let delta = ((target - cur) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) + 2*Math.PI*(6 + Math.floor(Math.random()*3));
+  const delta = ((target - cur) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) + 2*Math.PI*(6 + Math.floor(Math.random()*3));
   const dur = 6000, t0 = performance.now();
   (function step(t) {
     const p = Math.min(1, (t - t0)/dur), ease = 1 - Math.pow(1-p, 4);
@@ -144,6 +198,7 @@ document.getElementById('close').onclick = async () => {
 };
 document.getElementById('reset').onclick = () => confirm('Remove everyone?') && hostAction('/api/reset', {});
 draw();
+document.fonts && document.fonts.ready.then(draw); // redraw once Bungee loads
 </script>
 </body>
 </html>

@@ -1,0 +1,48 @@
+/* Holiday Rewind: Back to the 90s */
+:root{
+  --navy:#0a0b3d; --purple:#3b0a6e; --pink:#ff2e9a; --cyan:#22e4f0; --yellow:#f7d63a; --olive:#b9a93a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:'Righteous',system-ui,sans-serif;color:#fff;overflow-x:hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, #1b1f8a 0%, transparent 60%),
+    linear-gradient(180deg,var(--navy) 0%, #1a0f5c 45%, var(--purple) 75%, #5a128f 100%);
+  background-attachment:fixed;
+}
+/* neon perspective grid floor */
+.grid-floor{position:fixed;left:-50%;right:-50%;bottom:0;height:38vh;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(transparent 0 calc(100% - 2px), rgba(34,228,240,.75) 0) 0 0/100% 40px,
+    linear-gradient(90deg, transparent 0 calc(100% - 2px), rgba(255,46,154,.6) 0) 0 0/60px 100%;
+  transform:perspective(300px) rotateX(60deg);transform-origin:bottom;
+  mask-image:linear-gradient(transparent, #000 40%);-webkit-mask-image:linear-gradient(transparent, #000 40%);
+}
+/* falling snow */
+.snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.snow span{position:absolute;top:-40px;color:#fff;opacity:.85;text-shadow:0 0 8px #9ff;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.content{position:relative;z-index:2}
+
+/* headings */
+.brand{text-align:center;letter-spacing:.12em;font-family:Georgia,serif;font-size:14px;opacity:.9;margin-top:10px}
+.brand i{display:block;color:var(--yellow);letter-spacing:0;font-size:13px}
+.title{font-family:'Bungee',Impact,sans-serif;text-align:center;line-height:1;margin:10px 0 0}
+.title .l1{display:block;color:var(--pink);font-size:clamp(30px,6vw,64px);
+  text-shadow:3px 3px 0 var(--yellow),6px 6px 0 #5b0b4a,0 0 24px rgba(255,46,154,.7)}
+.title .l2{display:block;color:var(--cyan);font-style:italic;transform:skewX(-10deg);font-size:clamp(22px,4.2vw,44px);
+  text-shadow:3px 3px 0 #ff2e9a,0 0 20px rgba(34,228,240,.8);margin-top:6px}
+
+/* buttons and boxes */
+.btn{font-family:'Bungee',Impact,sans-serif;font-size:20px;letter-spacing:.05em;padding:12px 24px;margin:4px;cursor:pointer;
+  border:3px solid var(--cyan);background:var(--pink);color:#fff;box-shadow:5px 5px 0 var(--cyan);transition:transform .1s}
+.btn:hover{transform:translate(-2px,-2px)}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--cyan)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:var(--navy);border-color:var(--yellow);box-shadow:5px 5px 0 var(--yellow);font-size:14px}
+.tag{display:inline-block;font-family:'Bungee',Impact,sans-serif;padding:6px 16px;border:3px solid}
+.tag.pink{background:var(--pink);border-color:var(--cyan)}
+.tag.cyan{background:var(--cyan);color:var(--navy);border-color:var(--pink)}
+.tag.yellow{background:var(--yellow);color:var(--navy);border-color:var(--pink)}
+.panel{background:rgba(10,11,61,.75);border:3px solid var(--pink);box-shadow:0 0 18px rgba(255,46,154,.5),inset 0 0 18px rgba(34,228,240,.15);padding:18px}
