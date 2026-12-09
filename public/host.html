@@ -179,7 +179,17 @@ document.getElementById('close').onclick = async () => {
   window.lastWinner = null;
   if (pendingNames) { names = pendingNames; pendingNames = null; renderList(); draw(); }
 };
-document.getElementById('reset').onclick = () => confirm('Remove everyone?') && hostAction('/api/reset', {});
+document.getElementById('reset').onclick = async () => {
+  if (!confirm('Remove everyone?')) return;
+  const pin = prompt('Enter host PIN:');
+  if (pin === null) return;
+  const r = await fetch('/api/reset', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ pin })
+  });
+  if (!r.ok) alert((await r.json()).error);
+};
 
 // Entry toggle
 let entriesOpen = true;

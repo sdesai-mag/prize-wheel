@@ -9,6 +9,7 @@ const MAX_NAMES = 300;
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const REDIS_KEY = 'prize_wheel_names';
+const HOST_PIN = process.env.HOST_PIN || '';
 
 let names = []; // [{id, name}]
 let nextId = 1;
@@ -21,7 +22,6 @@ const pages = {
   '/join': 'join.html',
   '/watch': 'watch.html',
   '/qr': 'qr.html',
-  '/posters': 'posters.html',
   '/qrcode.js': 'qrcode.js',
   '/theme.css': 'theme.css',
 };
@@ -183,12 +183,22 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, { ok: true });
   }
 
-  if (req.method === 'POST' && (url.pathname === '/api/remove' || url.pathname === '/api/reset')) {
+  if (req.method === 'POST' && url.pathname === '/api/remove') {
     const body = await readJson(req);
-    if (url.pathname === '/api/reset') names = [];
-    else names = names.filter((n) => n.id !== body.id);
+    names = names.filter((n) => n.id !== body.id);
     broadcast();
-    redisSave(); // fire and forget
+    redisSave();
+    return send(res, 200, { ok: true });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/reset') {
+    const body = await readJson(req);
+    if (HOST_PIN && body.pin !== HOST_PIN) {
+      return send(res, 403, { error: 'Invalid PIN.' });
+    }
+    names = [];
+    broadcast();
+    redisSave();
     return send(res, 200, { ok: true });
   }
 
