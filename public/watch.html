@@ -78,17 +78,19 @@
         ctx.stroke();
       }
       
-      // Draw names
+      // Draw names - oriented to read from outside toward center
       ctx.fillStyle = '#1a0a2e';
-      ctx.font = 'bold ' + Math.max(16, Math.min(32, 400/n)) + 'px Righteous, Impact, sans-serif';
-      ctx.textAlign = 'center';
+      const fontSize = Math.max(14, Math.min(28, 350/n));
+      ctx.font = 'bold ' + fontSize + 'px Righteous, Impact, sans-serif';
+      ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       for (let i = 0; i < names.length && i < 80; i++) {
         const a = angle + (i + 0.5) * arc;
         ctx.save();
-        ctx.translate(cx + Math.cos(a)*R*0.6, cy + Math.sin(a)*R*0.6);
-        ctx.rotate(a + Math.PI/2);
-        ctx.fillText(names[i].name.slice(0,12), 0, 0);
+        ctx.translate(cx, cy);
+        ctx.rotate(a);
+        // Position text near outer edge, reading from outside toward center
+        ctx.fillText(names[i].name.slice(0,10), R * 0.85, 0);
         ctx.restore();
       }
       
